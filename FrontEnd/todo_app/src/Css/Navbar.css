@@ -1,0 +1,42 @@
+nav{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: cadetblue;
+    color: #fff;
+}
+
+ul{
+    display: flex;
+    gap: 15px;
+    padding: 15px;
+}
+li{
+    list-style: none;
+   
+}
+:Link{
+   text-decoration: none;
+   background-color: rgb(180, 11, 11);
+   padding: 5px 10px;
+   border-radius:5px ;
+   -webkit-border-radius:5px ;
+   -moz-border-radius:5px ;
+   -ms-border-radius:5px ;
+   -o-border-radius:5px ;
+   font-size: 18px;
+}
+
+:Link:hover{
+      background-color: rgb(145, 12, 216);
+  
+}
+
+.logo{
+    
+    font-size:25px;
+    font-weight: 400;
+    margin: 15px;
+   
+
+}
