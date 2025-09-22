@@ -8,23 +8,48 @@ function Home() {
     const [selectedTask, setSelectedTask] = useState([])
 
     useEffect(() => {
-
         getListData();
 
     }, [])
 
 
-    async function getListData(params) {
+    // async function getListData(params) {
 
-        let list = await fetch("http://localhost:3200/task");
-        list = await list.json()
-        console.log(list)
+    //      const response = await fetch("http://localhost:3200/task", {
+    //          method: 'GET',
+    //         credentials: 'include', // Ensure credentials are sent with the request
+    //     });
+    //      const  list = await response.json()
+    //     console.log(list)
+
+    //     if (list.success) {
+    //         setTaskData(list.result)
+
+    //     }
+    // }
+
+async function getListData() {
+    try {
+        const response = await fetch("http://localhost:3200/task", {
+            credentials: 'include',  // Include credentials in the request
+        });
+
+        if (!response.ok) {
+            throw new Error('Failed to fetch data');
+        }
+
+        const list = await response.json();
+        console.log(list);
 
         if (list.success) {
-            setTaskData(list.result)
-
+            setTaskData(list.result);
+        } else {
+            console.error('No success in response:', list);
         }
+    } catch (error) {
+        console.error('Error:', error);
     }
+}
 
 
     async function handleDelete(_id) {
@@ -37,7 +62,7 @@ function Home() {
                 task._id !== _id
 
             }))
-         
+
             fetchTasks();
 
         }
@@ -56,7 +81,7 @@ function Home() {
         const data = await list.text();
         if (data.success) {
             getListData()
-            
+
 
         }
 
@@ -96,10 +121,12 @@ function Home() {
                 <table className="task">
                     <thead>
                         <tr>
-                            <tr rowSpan={2} >
-                                <th><input type="checkbox" onChange={selectAll} name="" /> </th>
-                                <th ><button onClick={MultihandleDelete} >Delete</button></th>
-                            </tr>
+                            <th>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                    <input type="checkbox" onChange={selectAll} />
+                                    <button onClick={MultihandleDelete}>Delete</button>
+                                </div>
+                            </th>
                             <th>S.No</th>
                             <th>Title</th>
                             <th>Description</th>

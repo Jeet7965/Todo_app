@@ -1,0 +1,57 @@
+import React from 'react'
+import { useState } from 'react'
+import { Link } from 'react-router'
+
+export default function Login() {
+const [UserData,setUserData]=useState('')
+
+ const handldeLogin = async () => {
+        console.log(UserData)
+        const response = await fetch('http://localhost:3200/login', {
+            method: "POST",
+            body: JSON.stringify(UserData),
+            headers: { "Content-Type": "application/json" },
+        })
+        const result = await response.json();
+
+        if (result.success) {
+            
+            console.log(result)
+            document.cookie =" token =" +result.token     
+        } else {
+            console.error(" Task not added:", result.message);
+        }
+    }
+
+    return (
+        <div className="container">
+            <h1>Log In</h1>
+            <div className="container-box">
+                <div className="form">
+                       
+
+                        <label htmlFor="email">Email:</label>
+                        <input
+                            onChange={(e) => setUserData({ ...UserData, email: e.target.value })}
+                            name='email'
+                            type="text"
+                            placeholder="Enter email address"
+                        />
+
+                        <label htmlFor="password">Password:</label>
+                        <input
+                            onChange={(e) => setUserData({ ...UserData, password: e.target.value })}
+                            name='password'
+                            type="text"
+                            placeholder="Enter password "
+                        />
+
+                        <button onClick={handldeLogin} >
+                            LogIn
+                        </button>
+                        <p>if you are not login then ! <Link to='/singup'>Sing Up</Link></p>
+                    </div>
+            </div>
+        </div>
+    )
+}

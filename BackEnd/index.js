@@ -1,14 +1,116 @@
 import express from 'express'
 import { collectionName, connection } from './configdb.js'
 import { ObjectId } from 'mongodb';
+import jwt from 'jsonwebtoken';
+import cookieParser from 'cookie-parser';
 
 import cors from 'cors'
 
 const app = express();
-
-app.use(cors())
-
 app.use(express.json());
+app.use(cookieParser());
+
+app.use(cors({
+    origin: 'http://localhost:5173',
+    credentials: true,
+}));
+
+app.post('/sinup', async (req, resp) => {
+    const userData = req.body;
+    if (userData.email && userData.password) {
+        const db = await connection();
+        const collection = await db.collection("todouser");
+        const result = await collection.insertOne(userData)
+        if (result) {
+            jwt.sign(userData, 'Google', { expiresIn: '5d' }, (err, token) => {
+                resp.json({
+                    message: "Singup Done",
+                    success: true,
+                    token
+                })
+                console.log(token)
+            })
+        }
+        else {
+
+            resp.json({
+                message: "Singup not Done",
+                success: false,
+
+            })
+        }
+    }
+})
+app.post('/login', async (req, resp) => {
+
+    const userData = req.body;
+    if (userData.email && userData.password) {
+        const db = await connection();
+        const collection = await db.collection("todouser");
+        const result = await collection.findOne({ email: userData.email, password: userData.password })
+        if (result) {
+            jwt.sign(userData, 'Google', { expiresIn: '5d' }, (err, token) => {
+                resp.json({
+                    message: "Login Done",
+                    success: true,
+                    token
+                })
+                console.log(token)
+            })
+
+        }
+        else {
+
+            resp.json({
+                message: "User not Found ",
+                success: false,
+
+            })
+        }
+    }
+    else {
+
+        resp.json({
+            message: "Login not Done",
+            success: false,
+
+        })
+    }
+
+
+})
+
+
+
+
+
+app.get("/task", async (req, resp) => {
+
+    const db = await connection();
+    console.log("Cookies Test:",req.cookies['token'])
+    const collection = await db.collection(collectionName);
+
+    const result = await collection.find().toArray()
+
+    if (result) {
+        resp.send({
+            message: " task list  fetched",
+            success: true,
+            result
+
+        })
+
+    }
+    else {
+        resp.send({
+            message: "error try after some time",
+            success: false,
+            result
+        })
+    }
+})
+
+
 
 app.post("/add-task", async (req, resp) => {
 
@@ -33,28 +135,7 @@ app.post("/add-task", async (req, resp) => {
     }
 })
 
-app.get("/task", async (req, resp) => {
 
-    const db = await connection();
-    const collection = await db.collection(collectionName);
-
-    const result = await collection.find().toArray()
-
-    if (result) {
-        resp.send({
-            message: " task list  fetched",
-            success: true,
-            result
-        })
-    }
-    else {
-        resp.send({
-            message: "error try after some time",
-            success: false,
-            result
-        })
-    }
-})
 
 app.get("/task-found/:id", async (req, resp) => {
     const id = req.params.id
@@ -87,16 +168,16 @@ app.put("/task-update", async (req, resp) => {
 
 
     const { _id, ...fields } = req.body;
-   
+
 
     console.log(fields);
 
 
     const result = await collection.updateOne(
         { _id: new ObjectId(_id) },  // Query: matching the task by _id
-       
-                     // Update: setting the fields to the new values
-   
+
+        // Update: setting the fields to the new values
+
         { $set: fields }
 
     );
