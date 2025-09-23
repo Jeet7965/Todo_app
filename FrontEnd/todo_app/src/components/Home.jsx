@@ -13,20 +13,6 @@ function Home() {
     }, [])
 
 
-    // async function getListData(params) {
-
-    //      const response = await fetch("http://localhost:3200/task", {
-    //          method: 'GET',
-    //         credentials: 'include', // Ensure credentials are sent with the request
-    //     });
-    //      const  list = await response.json()
-    //     console.log(list)
-
-    //     if (list.success) {
-    //         setTaskData(list.result)
-
-    //     }
-    // }
 
 async function getListData() {
     try {
@@ -54,18 +40,16 @@ async function getListData() {
 
     async function handleDelete(_id) {
         let list = await fetch(`http://localhost:3200/task-delete/${_id}`, {
-            method: 'delete'
+            method: 'delete',
+            credentials:"include",
         });
         const data = await list.text();
         if (data.success) {
-            setTaskData(taskData.filter((task) => {
-                task._id !== _id
-
-            }))
-
-            fetchTasks();
-
+            setTaskData(taskData.filter( (task => task._id !== _id )))
+            taskData();
+            alert("Data deleted successfully !")
         }
+       
 
     }
 
@@ -73,6 +57,7 @@ async function getListData() {
     async function MultihandleDelete() {
         let list = await fetch(`http://localhost:3200/task-deletemultiple`, {
             method: 'delete',
+            credentials:"include",
             body: JSON.stringify(selectedTask),
             headers: {
                 'Content-Type': 'Application/Json'
@@ -83,6 +68,9 @@ async function getListData() {
             getListData()
 
 
+        }
+        else{
+            alert("try afetr some times..")
         }
 
     }

@@ -1,7 +1,7 @@
 import express from 'express'
 import { collectionName, connection } from './configdb.js'
 import { ObjectId } from 'mongodb';
-import jwt from 'jsonwebtoken';
+import jwt, { decode } from 'jsonwebtoken';
 import cookieParser from 'cookie-parser';
 
 import cors from 'cors'
@@ -14,6 +14,32 @@ app.use(cors({
     origin: 'http://localhost:5173',
     credentials: true,
 }));
+
+
+
+
+
+
+function verifyJWTToken(req,resp,next){
+
+//  console.log("verifyJWTToken:",req.cookies['token'])
+
+ const token = req.cookies['token'];
+ jwt.verify(token,'Google',(error,decode)=>{
+    if (error) {
+        resp.send({
+            message:"invaildin  token",
+            success:false
+        })
+        
+    }
+    next()
+    // console.log(decode);
+ })
+
+}
+
+
 
 app.post('/sinup', async (req, resp) => {
     const userData = req.body;
@@ -28,7 +54,7 @@ app.post('/sinup', async (req, resp) => {
                     success: true,
                     token
                 })
-                console.log(token)
+                // console.log(token)
             })
         }
         else {
@@ -55,7 +81,7 @@ app.post('/login', async (req, resp) => {
                     success: true,
                     token
                 })
-                console.log(token)
+                // console.log(token)
             })
 
         }
@@ -84,10 +110,12 @@ app.post('/login', async (req, resp) => {
 
 
 
-app.get("/task", async (req, resp) => {
+app.get("/task",verifyJWTToken, async (req, resp) => {
 
     const db = await connection();
-    console.log("Cookies Test:",req.cookies['token'])
+
+    // console.log("Cookies Test:",req.cookies['token'])
+
     const collection = await db.collection(collectionName);
 
     const result = await collection.find().toArray()
@@ -111,8 +139,7 @@ app.get("/task", async (req, resp) => {
 })
 
 
-
-app.post("/add-task", async (req, resp) => {
+app.post("/add-task", verifyJWTToken , async (req, resp) => {
 
     const db = await connection();
     const collection = await db.collection(collectionName);
@@ -137,7 +164,7 @@ app.post("/add-task", async (req, resp) => {
 
 
 
-app.get("/task-found/:id", async (req, resp) => {
+app.get("/task-found/:id", verifyJWTToken, async (req, resp) => {
     const id = req.params.id
 
     const db = await connection();
@@ -145,7 +172,7 @@ app.get("/task-found/:id", async (req, resp) => {
 
     const result = await collection.findOne({ _id: new ObjectId(id) })
 
-    console.log(result)
+    // console.log(result)
     if (result) {
         resp.json({
             message: "Task fetched successfully",
@@ -161,7 +188,7 @@ app.get("/task-found/:id", async (req, resp) => {
 })
 
 
-app.put("/task-update", async (req, resp) => {
+app.put("/task-update", verifyJWTToken, async (req, resp) => {
 
     const db = await connection();
     const collection = await db.collection(collectionName);
@@ -170,7 +197,7 @@ app.put("/task-update", async (req, resp) => {
     const { _id, ...fields } = req.body;
 
 
-    console.log(fields);
+    // console.log(fields);
 
 
     const result = await collection.updateOne(
@@ -181,11 +208,7 @@ app.put("/task-update", async (req, resp) => {
         { $set: fields }
 
     );
-
-
-
-
-    console.log(result);
+    // console.log(result);
     if (result) {
         resp.json({ success: true, message: "Task updated successfully" });
     } else {
@@ -199,7 +222,7 @@ app.put("/task-update", async (req, resp) => {
 
 
 
-app.delete("/task-delete/:id", async (req, resp) => {
+app.delete("/task-delete/:id", verifyJWTToken , async (req, resp) => {
     const id = req.params.id
 
     const db = await connection();
@@ -207,7 +230,7 @@ app.delete("/task-delete/:id", async (req, resp) => {
 
     const result = await collection.deleteOne({ _id: new ObjectId(id) })
 
-    console.log(result)
+    // console.log(result)
     if (result) {
         resp.json({
             message: "Task deleted successfully",
@@ -223,7 +246,7 @@ app.delete("/task-delete/:id", async (req, resp) => {
 
 })
 
-app.delete("/task-deletemultiple/", async (req, resp) => {
+app.delete("/task-deletemultiple/", verifyJWTToken,  async (req, resp) => {
 
 
     const db = await connection();
@@ -231,13 +254,13 @@ app.delete("/task-deletemultiple/", async (req, resp) => {
     const Ids = req.body;
     const deleteTask = Ids.map((item) => new ObjectId(item))
 
-    console.log(Ids)
+    // console.log(Ids)
 
     const collection = await db.collection(collectionName);
 
     const result = await collection.deleteMany({ _id: { $in: deleteTask } })
 
-    console.log(result)
+    // console.log(result)
     if (result) {
         resp.send({
             message: "Task  deleted successfully",

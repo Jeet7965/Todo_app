@@ -1,13 +1,21 @@
 
-
-import { Link } from 'react-router'
+import React, { useEffect } from 'react'
+import { Link, useNavigate } from 'react-router'
 import '../Css/Addtask.css'
 import { useState } from 'react'
 
-export const Singup = () => {
+export  const Singup = () => {
 
     const [UserData, setUserData] = useState(" ")
 
+
+ const navigate =useNavigate()
+
+    useEffect(() => {
+        if (localStorage.getItem('login')) {
+            navigate('/')
+        }
+    })
     const handldeSinup = async () => {
         console.log(UserData)
         const response = await fetch('http://localhost:3200/sinup', {
@@ -18,11 +26,13 @@ export const Singup = () => {
         const result = await response.json();
 
         if (result.success) {
-            
-            document.cookie="token = "+result.token
+
+            document.cookie = "token = " + result.token
             console.log(result)
-           
-          
+            localStorage.setItem('login', UserData.email)
+            navigate('/')
+
+
         } else {
             console.error(" Task not added:", result.message);
         }

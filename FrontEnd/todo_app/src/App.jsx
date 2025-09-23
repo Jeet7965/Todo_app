@@ -6,6 +6,7 @@ import AddTask from './components/AddTask'
 import { UpdateTask } from './components/UpdateTask'
 import { Singup } from './components/Singup'
 import Login from './components/Login'
+import Protect from './components/Protected'
 
 function App() {
    return (
@@ -13,9 +14,9 @@ function App() {
 
       <Navbar></Navbar>
       <Routes>
-        <Route path='' element={<Home/>} />
-        <Route path='/add' element={<AddTask/>} />
-        <Route path="/update/:id" element={<UpdateTask />} />
+        <Route path='' element={<Protect><Home/></Protect>} />
+        <Route path='/add' element={<Protect><AddTask/></Protect>} />
+        <Route path="/update/:id" element={<Protect><UpdateTask /></Protect>} />
         <Route path="/singup" element={<Singup/>} />
         <Route path="/login" element={<Login/>} />
       </Routes>

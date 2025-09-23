@@ -1,15 +1,51 @@
-import React from 'react'
+import React, { useState } from 'react'
 import '../Css/Navbar.css'
 
-import { NavLink, Link } from 'react-router'
+import { NavLink, Link, Navigate, useNavigate } from 'react-router'
 function Navbar() {
+
+  const navigate = useNavigate()
+  const [isOpen, setIsOpen] = useState(false);
+
+  const [login, setLogin] = useState(localStorage.getItem('login'))
+
+
+  const handleLinkClick = () => {
+    setIsOpen(false);
+  };
+
+  const LogOut = () => {
+    localStorage.removeItem('login');
+    setLogin(null)
+    setTimeout(() => {
+
+      navigate("/login");
+
+    }, 0)
+  }
+
   return (
+
     <nav>
       <div className='logo'>To Do App</div>
-      <ul>
-        <li><Link to='/'>List</Link></li>
-        <li><Link to='/add'>Add task</Link></li>
-        <li><Link to='/singup'>Sing up</Link></li>
+      <div
+        className="menu-toggle"
+        onClick={() => setIsOpen(!isOpen)}
+      >
+        {isOpen ? "✖" : "☰"}
+      </div>
+      <ul className={isOpen ? "show" : ""} >
+        {
+          login ? <>
+            <li><Link to='/' onClick={handleLinkClick}>List</Link></li>
+            <li><Link to='/add' onClick={handleLinkClick}>Add task</Link></li>
+
+            <li><Link onClick={LogOut} >Log Out</Link></li>
+
+          </> : null
+
+        }
+
       </ul>
     </nav>
   )

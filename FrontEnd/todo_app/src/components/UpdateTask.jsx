@@ -16,11 +16,18 @@ export const UpdateTask = () => {
 
     const fetchTask = async (_id) => {
         try {
-            let task = await fetch(`http://localhost:3200/task-found/${_id}`);
+            let task = await fetch(`http://localhost:3200/task-found/${_id}`, {
+                credentials: "include"
+            });
             task = await task.json();
             if (task.success) {
                 setTaskData(task.result);
             }
+
+            else {
+                alert("try afetr some times..")
+            }
+
         } catch (err) {
             console.error("Error fetching task:", err);
         }
@@ -31,12 +38,16 @@ export const UpdateTask = () => {
         const response = await fetch("http://localhost:3200/task-update/", {
             method: 'PUT',
             body: JSON.stringify(taskData),
+            credentials:"include",
             headers: { 'Content-Type': 'application/json' }
         });
         const result = await response.json();
         if (result) {
             navigate('/')
             alert("Task updated successfully!");
+        }
+        else{
+            alert("try afetr some times..")
         }
 
     };

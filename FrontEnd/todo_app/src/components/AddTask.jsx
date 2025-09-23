@@ -12,16 +12,18 @@ function AddTask() {
         const response = await fetch("http://localhost:3200/add-task",{
             method:'Post',
             body:JSON.stringify(taskData),
+            credentials:"include",
             headers:{
                 'Content-Type':'Application/Json'
             }
         })
        const result= await response.json();
-        if (result) {
-            alert("Task updated successfully!");
-            console.log("New Task Added");
+        if (result.success) {
+            alert(" New  Task Added successfully!");
             setTaskData({ title: "", description: "" })
             
+        }else{
+            alert("Try after some time")
         }
     }
 
