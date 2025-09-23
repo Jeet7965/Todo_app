@@ -33,6 +33,7 @@ function verifyJWTToken(req,resp,next){
         })
         
     }
+    req.user=decode;
     next()
     // console.log(decode);
  })
@@ -46,9 +47,16 @@ app.post('/sinup', async (req, resp) => {
     if (userData.email && userData.password) {
         const db = await connection();
         const collection = await db.collection("todouser");
+
+         const existing = await collection.findOne({ email: userData.email });
+        if (existing) {
+            return resp.json({ message: "User already exists", success: false });
+       
+        }
         const result = await collection.insertOne(userData)
+
         if (result) {
-            jwt.sign(userData, 'Google', { expiresIn: '5d' }, (err, token) => {
+            jwt.sign({ id: result._id, email: result.email }, 'Google', { expiresIn: '5d' }, (err, token) => {
                 resp.json({
                     message: "Singup Done",
                     success: true,
@@ -75,7 +83,7 @@ app.post('/login', async (req, resp) => {
         const collection = await db.collection("todouser");
         const result = await collection.findOne({ email: userData.email, password: userData.password })
         if (result) {
-            jwt.sign(userData, 'Google', { expiresIn: '5d' }, (err, token) => {
+            jwt.sign({ id: result._id, email: result.email }, 'Google', { expiresIn: '5d' }, (err, token) => {
                 resp.json({
                     message: "Login Done",
                     success: true,
@@ -118,7 +126,7 @@ app.get("/task",verifyJWTToken, async (req, resp) => {
 
     const collection = await db.collection(collectionName);
 
-    const result = await collection.find().toArray()
+    const result = await collection.find({ userId: req.user.id }).toArray()
 
     if (result) {
         resp.send({
@@ -143,8 +151,12 @@ app.post("/add-task", verifyJWTToken , async (req, resp) => {
 
     const db = await connection();
     const collection = await db.collection(collectionName);
-
-    const result = await collection.insertOne(req.body)
+    const task =
+    {
+        ...req.body,
+         userId: req.user.id 
+    }
+    const result = await collection.insertOne(task)
 
     if (result) {
         resp.json({
@@ -170,7 +182,7 @@ app.get("/task-found/:id", verifyJWTToken, async (req, resp) => {
     const db = await connection();
     const collection = await db.collection(collectionName);
 
-    const result = await collection.findOne({ _id: new ObjectId(id) })
+    const result = await collection.findOne({ _id: new ObjectId(id) ,userId: req.user.id })
 
     // console.log(result)
     if (result) {
@@ -201,10 +213,10 @@ app.put("/task-update", verifyJWTToken, async (req, resp) => {
 
 
     const result = await collection.updateOne(
-        { _id: new ObjectId(_id) },  // Query: matching the task by _id
+        { _id: new ObjectId(_id),userId: req.user.id  },  // Query: matching the task by _id
 
         // Update: setting the fields to the new values
-
+           
         { $set: fields }
 
     );
@@ -228,7 +240,7 @@ app.delete("/task-delete/:id", verifyJWTToken , async (req, resp) => {
     const db = await connection();
     const collection = await db.collection(collectionName);
 
-    const result = await collection.deleteOne({ _id: new ObjectId(id) })
+    const result = await collection.deleteOne({ _id: new ObjectId(id),userId: req.user.id  })
 
     // console.log(result)
     if (result) {
@@ -258,7 +270,7 @@ app.delete("/task-deletemultiple/", verifyJWTToken,  async (req, resp) => {
 
     const collection = await db.collection(collectionName);
 
-    const result = await collection.deleteMany({ _id: { $in: deleteTask } })
+    const result = await collection.deleteMany({ _id: { $in: deleteTask } ,userId: req.user.id })
 
     // console.log(result)
     if (result) {

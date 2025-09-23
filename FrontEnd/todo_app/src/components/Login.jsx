@@ -52,13 +52,14 @@ if (localStorage.getItem('login')) {
                     <input
                         onChange={(e) => setUserData({ ...UserData, password: e.target.value })}
                         name='password'
-                        type="text"
+                        type="password"
                         placeholder="Enter password "
                     />
 
                     <button onClick={handldeLogin} >
                         LogIn
                     </button>
+                    <br />
                     <p>if you are not login then ! <Link to='/singup'>Sing Up</Link></p>
                 </div>
             </div>

@@ -17,13 +17,23 @@ export  const Singup = () => {
         }
     })
     const handldeSinup = async () => {
-        console.log(UserData)
+        // console.log(UserData)
+         const existingToken = document.cookie
+        .split('; ')
+        .find(row => row.startsWith('token='));
+
+    if (existingToken) {
+        alert("You are already logged in!");
+        return;
+    }
+
         const response = await fetch('http://localhost:3200/sinup', {
             method: "POST",
             body: JSON.stringify(UserData),
             headers: { "Content-Type": "application/json" },
         })
         const result = await response.json();
+
 
         if (result.success) {
 
@@ -66,7 +76,7 @@ export  const Singup = () => {
                         <input
                             onChange={(e) => setUserData({ ...UserData, password: e.target.value })}
                             name='password'
-                            type="text"
+                            type="password"
                             placeholder="Enter password "
                         />
 
