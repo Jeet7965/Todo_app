@@ -7,6 +7,7 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors'
 
 const app = express();
+
 app.use(express.json());
 app.use(cookieParser());
 
@@ -78,6 +79,7 @@ app.post('/sinup', async (req, resp) => {
 app.post('/login', async (req, resp) => {
 
     const userData = req.body;
+    
     if (userData.email && userData.password) {
         const db = await connection();
         const collection = await db.collection("todouser");
@@ -300,4 +302,6 @@ app.get("/", (req, resp) => {
 })
 
 
-app.listen(3200)
+app.listen(3200, () => {
+    console.log("Server is running on http://localhost:3200");
+});

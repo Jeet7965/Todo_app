@@ -10,7 +10,7 @@ export const connection = async () => {
 
     try {
         const connect = await client.connect();
-        console.log(" MongoDB connected");
+        console.log(" Database connected successfully!");
         return connect.db(database);
     } catch (err) {
         console.error("MongoDB connection failed:", err.message);
